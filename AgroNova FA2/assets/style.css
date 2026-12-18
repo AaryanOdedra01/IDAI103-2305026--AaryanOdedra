@@ -108,3 +108,172 @@ h3{font-size:1.55rem!important}
  *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
  .st-key-tool button:hover,.stButton button:hover,.stDownloadButton button:hover{transform:none}
 }
+/* AgroNova - Readability and dark mode fix */
+
+[data-testid="stMain"] {
+  color-scheme: light;
+  --field-bg: #edf3e8;
+  --field-border: #a6b8a6;
+  color: var(--ink);
+}
+
+.st-key-page [role="radiogroup"] label:not(:has(input:checked)),
+.st-key-page [role="radiogroup"] label:not(:has(input:checked)) p,
+[data-testid="stMain"] :is(
+  [data-testid="stWidgetLabel"],
+  [data-testid="stMetricLabel"],
+  [data-testid="stMetricValue"],
+  [data-testid="stSliderTickBar"],
+  [data-testid="stSliderThumbValue"],
+  [data-testid="stCheckbox"] label,
+  [data-testid="stRadioOption"]:not(.st-key-page *)
+) {
+  color: var(--ink) !important;
+}
+
+[data-testid="stMain"] :is(
+  [data-testid="stWidgetLabel"],
+  [data-testid="stMetricLabel"],
+  [data-testid="stMetricValue"],
+  [data-testid="stSliderTickBar"],
+  [data-testid="stSliderThumbValue"]
+) p {
+  color: var(--ink) !important;
+}
+
+[data-testid="stMain"] [data-testid="stWidgetLabel"] p {
+  font-weight: 600;
+  font-size: .95rem;
+}
+
+[data-testid="stMain"] [data-testid="stCaptionContainer"] {
+  color: #435f50 !important;
+  opacity: 1 !important;
+}
+
+[data-testid="stMain"] :is(
+  [data-testid="stSelectbox"] [role="group"],
+  [data-testid="stTextInputRootElement"],
+  [data-testid="stTextAreaRootElement"],
+  [data-testid="stNumberInputContainer"],
+  [data-testid="stDateInputField"],
+  [data-baseweb="select"] > div,
+  [data-baseweb="input"],
+  [data-baseweb="textarea"]
+) {
+  color: var(--ink) !important;
+  background: var(--field-bg) !important;
+  border-color: var(--field-border) !important;
+  border-radius: 10px;
+}
+
+[data-testid="stMain"] :is(
+  .stSelectbox,
+  .stTextArea,
+  .stTextInput,
+  .stNumberInput,
+  .stDateInput
+) :is(input, textarea, button,
+  [role="spinbutton"],
+  [data-baseweb="base-input"]
+) {
+  color: var(--ink) !important;
+  -webkit-text-fill-color: var(--ink);
+  caret-color: var(--pine);
+  background: transparent !important;
+}
+
+[data-testid="stMain"] :is(input, textarea)::placeholder {
+  color: #53685a !important;
+  -webkit-text-fill-color: #53685a;
+  opacity: 1;
+}
+
+[data-testid="stMain"] :is(
+  [data-testid="stSelectbox"] [role="group"],
+  [data-testid="stTextInputRootElement"],
+  [data-testid="stTextAreaRootElement"],
+  [data-testid="stNumberInputContainer"],
+  [data-testid="stDateInputField"]
+):focus-within {
+  outline: 2px solid var(--pine);
+  outline-offset: 2px;
+}
+
+[data-testid="stExpander"] details summary,
+[data-testid="stMain"] button[kind^="secondary"] {
+  color: var(--ink) !important;
+  background: #fffef9 !important;
+  border-color: var(--field-border) !important;
+}
+
+[data-testid="stExpander"] details summary:hover,
+[data-testid="stMain"] button[kind^="secondary"]:enabled:hover {
+  background: #e2ecda !important;
+  border-color: var(--pine) !important;
+}
+
+[data-testid="stMain"] button[kind^="primary"] {
+  color: white !important;
+  background: var(--pine) !important;
+  border-color: var(--pine) !important;
+}
+
+[data-testid="stMain"] button[kind^="primary"]:enabled:hover {
+  background: #103f30 !important;
+}
+
+[data-testid="stMain"] button[kind]:disabled {
+  color: #53685a !important;
+  background: #edf0e8 !important;
+}
+
+[data-testid="stMain"] [data-testid="stSliderThumbValue"] {
+  background-color: #edf3e8;
+}
+
+[data-testid="stMain"] :is(
+  [data-testid="stProgress"],
+  [data-testid="stSlider"]
+) [data-testid="stMarkdownContainer"] p {
+  color: var(--ink);
+}
+
+[data-testid="stExpander"] details {
+  overflow: hidden;
+}
+
+[data-testid="stMain"] :is(
+  .stSelectbox,
+  .stDateInput,
+  .stNumberInput
+) button svg,
+[data-testid="stMain"] [data-testid="stDateInputField"] :is(span, div) {
+  color: #254c3a !important;
+}
+
+[data-testid="stSelectboxVirtualDropdown"] {
+  background: #fffef9 !important;
+  color: var(--ink) !important;
+  border-color: #a6b8a6 !important;
+}
+
+[data-testid="stSelectboxVirtualDropdown"] [role="option"] {
+  background: #fffef9 !important;
+  color: var(--ink) !important;
+}
+
+[data-testid="stSelectboxVirtualDropdown"] [role="option"]:is(
+  :hover,
+  [aria-selected="true"],
+  [data-focused="true"]
+) {
+  background: #dbead4 !important;
+  color: #123b2c !important;
+}
+
+[data-testid="stAlertContentInfo"] {
+  background: #e6efe1 !important;
+  color: #214932 !important;
+  border-color: #c8dbbe !important;
+}
