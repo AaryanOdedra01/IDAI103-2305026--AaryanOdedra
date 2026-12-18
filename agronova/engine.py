@@ -97,17 +97,31 @@ def check_connection(base_url, model, api_key=''):
     if not local and not api_key.strip():
         raise AdviceError("Add the access key for the remote server in Streamlit secrets.")
 
-
 def local_model(field, base_url, model, temperature=.2, max_tokens=900, api_key='', timeout=90):
-    """OpenAI-style transport for a locally served open model; no hosted Gemini client."""
+    """OpenAI-style transport for a locally served open model, with native Gemini REST support."""
     prompt=build_prompt(field)
     check_connection(base_url,model,api_key)
     if not 0<=temperature<=1 or not 128<=max_tokens<=1800:
         raise AdviceError("Use supported temperature and response-length settings.")
-    body={"model":model,"messages":[{"role":"system","content":SYSTEM},{"role":"user","content":prompt}],"temperature":temperature,"max_tokens":max_tokens,"response_format":{"type":"json_object"},"stream":False}
-    headers={"Content-Type":"application/json"}
-    if api_key:headers['Authorization']='Bearer '+api_key
-    request=Request(base_url.rstrip('/')+'/chat/completions',data=json.dumps(body).encode(),headers=headers,method='POST')
+    is_gemini = "generativelanguage.googleapis.com" in base_url
+    if is_gemini:
+        endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        body = {
+            "system_instruction": {"parts": [{"text": SYSTEM}]},
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {
+                "temperature": temperature,
+                "maxOutputTokens": max_tokens,
+                "responseMimeType": "application/json",
+            },
+        }
+        headers = {"Content-Type": "application/json", "x-goog-api-key": api_key}
+    else:
+        endpoint = base_url.rstrip('/') + '/chat/completions'
+        body = {"model": model, "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}], "temperature": temperature, "max_tokens": max_tokens, "response_format": {"type": "json_object"}, "stream": False}
+        headers = {"Content-Type": "application/json"}
+        if api_key: headers['Authorization'] = 'Bearer ' + api_key
+    request=Request(endpoint,data=json.dumps(body).encode(),headers=headers,method='POST')
     started=time.perf_counter()
     try:
         with build_opener(NoRedirect).open(request,timeout=timeout) as reply:
@@ -117,20 +131,32 @@ def local_model(field, base_url, model, temperature=.2, max_tokens=900, api_key=
     except HTTPError as error:
         if error.code in (401,403):raise AdviceError("The model server rejected the connection. Check its server configuration.") from None
         if error.code==429:raise AdviceError("The model server is busy. Wait a moment and retry.") from None
-        raise AdviceError("The model server returned an error. Try again or use guided mode.") from None
+        detail = error.read().decode("utf-8", errors="ignore")[:250]
+        raise AdviceError(f"Model server error ({error.code}): {detail}") from None
     except (URLError,TimeoutError,OSError):raise AdviceError("The model server is unavailable or timed out. Retry or open Field desk for a guided plan.") from None
     except (json.JSONDecodeError,UnicodeDecodeError):raise AdviceError("The model server returned an unreadable response. Please retry.") from None
     try:
-        choice=response['choices'][0]
-        if choice.get('finish_reason')=='length':raise AdviceError("The answer was cut off. Increase the answer length and retry.")
-        if choice.get('finish_reason') not in (None,'stop'):
-            raise AdviceError("The server did not finish the answer. Check the prompt and retry.")
-        raw_text=choice['message']['content']
+        if is_gemini:
+            candidate = response['candidates'][0]
+            finish_reason = candidate.get('finishReason')
+            if finish_reason == 'MAX_TOKENS': raise AdviceError("The answer was cut off. Increase the answer length and retry.")
+            if finish_reason not in (None, 'STOP'): raise AdviceError("The server did not finish the answer. Check the prompt and retry.")
+            raw_text = candidate['content']['parts'][0]['text']
+            usage = response.get('usageMetadata')
+            resp_model = response.get('modelVersion', model)
+        else:
+            choice=response['choices'][0]
+            finish_reason = choice.get('finish_reason')
+            if finish_reason=='length':raise AdviceError("The answer was cut off. Increase the answer length and retry.")
+            if finish_reason not in (None,'stop'):
+                raise AdviceError("The server did not finish the answer. Check the prompt and retry.")
+            raw_text=choice['message']['content']
+            usage = response.get('usage')
+            resp_model = response.get('model', model)
         data=json.loads(raw_text)
     except (KeyError,IndexError,TypeError,AttributeError,json.JSONDecodeError):raise AdviceError("The model did not return valid structured advice. Please retry.") from None
     advice=validate_response(data,{s['id'] for s in sources_for(field.country,field.feature)})
-    return advice,{"model":response.get('model',model),"temperature":temperature,"max_tokens":max_tokens,"seconds":round(time.perf_counter()-started,2),"usage":response.get('usage'),"finish_reason":choice.get('finish_reason'),"raw_text":raw_text,"prompt":prompt,"system":SYSTEM}
-
+    return advice,{"model":resp_model,"temperature":temperature,"max_tokens":max_tokens,"seconds":round(time.perf_counter()-started,2),"usage":usage,"finish_reason":finish_reason,"raw_text":raw_text,"prompt":prompt,"system":SYSTEM}
 def make_record(field, mode='Guided notes', **settings):
     field.validate()
     if mode=='Live AI':
