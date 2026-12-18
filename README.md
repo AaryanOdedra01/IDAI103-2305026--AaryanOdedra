@@ -1,6 +1,6 @@
 # AgroNova
 
-**Live app** · Deployment pending
+**Live app** · 
 <!-- After deployment, replace the line above with [Open AgroNova](https://YOUR-SUBDOMAIN.streamlit.app/). -->
 
 **Aaryan Odedra** · IBCP Year 1 · CRS Artificial Intelligence  
