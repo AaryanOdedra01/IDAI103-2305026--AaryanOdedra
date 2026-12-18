@@ -1,0 +1,33 @@
+{
+  "browser": "Chrome 159.0.8154.59",
+  "date": "2026-12-18T12:15:02.842Z",
+  "widths": [
+    1340,
+    768,
+    390,
+    320
+  ],
+  "screenshots": [
+    "field-desk-desktop",
+    "field-desk-768",
+    "field-desk-390",
+    "field-note",
+    "notebook",
+    "live-ai",
+    "sources",
+    "validation-lab",
+    "about"
+  ],
+  "checks": [
+    "no horizontal page overflow",
+    "turbine animation and reduced motion",
+    "mobile navigation",
+    "five tool selections",
+    "soil pH",
+    "step completion",
+    "notebook and Markdown download",
+    "unconfigured Live AI",
+    "validation review",
+    "edit retains pH"
+  ]
+}
