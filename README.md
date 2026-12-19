@@ -1,6 +1,6 @@
 # AgroNova
 
-**Live app** · 
+**Live app** · https://idai103-2305026--aaryanodedra-34cmkhkv29zshnn5ppq4bl.streamlit.app/ 
 <!-- After deployment, replace the line above with [Open AgroNova](https://YOUR-SUBDOMAIN.streamlit.app/). -->
 
 **Aaryan Odedra** · IBCP Year 1 · CRS Artificial Intelligence  
